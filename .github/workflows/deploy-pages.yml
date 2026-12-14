@@ -58,3 +58,17 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # GitHub pauses scheduled workflows in public repos after 60 days with no
+  # repo activity. Re-enabling this workflow through the API on each scheduled
+  # run resets that timer without adding commits.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the scheduled refresh enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/deploy-pages.yml/enable"
